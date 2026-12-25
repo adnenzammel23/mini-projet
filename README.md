@@ -1,0 +1,71 @@
+# Gestion des stages — Spring Boot
+
+Projet de mini-projet d’Architectures logicielles évoluées (IIT, 2026–2027).
+
+## Architecture convenue
+
+Application unique en couches : `web.mvc` et `web.api` dépendent de `service`, qui dépend de `repository`, qui accède à `domain`. Les interfaces web n’embarquent pas de règles métier. SSR Thymeleaf et API REST/CSR partagent les mêmes services.
+
+Paquetage racine : `tn.iit.stages`.
+
+| Paquetage | Contenu / responsable |
+| --- | --- |
+| `domain` | Entités JPA et énumérations — Adnen |
+| `repository` | Interfaces Spring Data JPA — Adnen |
+| `service` et `service.impl` | Contrats et règles métier — Adnen |
+| `web.mvc` | Contrôleurs MVC et formulaires — Youssef |
+| `web.api` | API REST, DTO et mappers — Aziz |
+| `config` | Sécurité et données de démonstration — Adnen |
+| `frontend/` | CSR React/Vite — Aziz |
+| `src/main/resources/templates` et `static` | SSR Thymeleaf — Youssef |
+
+## Contrat de services commun
+
+Les contrôleurs doivent appeler les interfaces de `tn.iit.stages.service`, jamais les repositories directement. `trouver(id)` renvoie un `Optional`. Une ressource absente lève `RessourceIntrouvable`; une règle refusée lève `RegleMetierViolee`. Les exceptions d’accès dédiées seront utilisées avec la configuration de sécurité.
+
+- `EtudiantService`, `EnseignantService`, `EntrepriseService` : `lister`, `trouver`, `creer`, `modifier`, `supprimer`.
+- `StageService` : liste filtrée par statut, création et modification, affectation d’encadrant, stages par enseignant/étudiant.
+- `SuiviService` : réunions, observations, avancement/validation d’étapes et livrables.
+- `StatistiqueService.calculer()` : volumes par statut, entreprise et enseignant.
+
+À la création d’un stage, les cinq étapes types sont ajoutées automatiquement. Les dates de fin doivent être après les dates de début et un étudiant ne peut pas avoir deux stages `EN_COURS`. Les suppressions d’un enseignant ou d’une entreprise rattachés à un stage sont refusées. Les relations JPA sont `LAZY`; les éléments enfants du stage sont supprimés en cascade avec le stage.
+
+## Migration et démarrage avec Docker Compose
+
+La migration Flyway `V1__create_schema.sql` crée les tables et leurs relations au premier démarrage de l’application. Hibernate vérifie ensuite que le schéma correspond aux entités. Un seeder Spring idempotent ajoute 1 administrateur, 3 enseignants, 8 étudiants, 4 entreprises et 8 stages uniquement lorsque la base ne contient encore aucun utilisateur.
+
+Prérequis : Docker Compose. Depuis la racine du dépôt :
+
+```powershell
+Copy-Item .env.example .env
+docker compose up --build -d
+```
+
+L’application écoute sur le port `8080`, MySQL sur `3306` et phpMyAdmin sur [http://localhost:8081](http://localhost:8081). Dans phpMyAdmin, utilisez l’hôte `db` et les identifiants MySQL de `.env`.
+
+Les comptes créés par le seeder utilisent le mot de passe temporaire `StageDemo2027!` : `admin@iit.tn`, `enseignant1@iit.tn` à `enseignant3@iit.tn`, et `etudiant1@iit.tn` à `etudiant8@iit.tn`. Chaque compte possède son rôle correspondant. Ces identifiants sont réservés à la démonstration locale.
+
+Commandes pratiques :
+
+```powershell
+docker compose logs -f app       # suivre migration et démarrage
+docker compose ps                # état des conteneurs
+docker compose down              # arrêter sans supprimer les données
+docker compose down -v           # supprimer aussi la base; le prochain démarrage rejoue V1 et le seeder
+```
+
+Pour lancer l’application depuis un IDE et voir les données dans MySQL, démarrez d’abord la base puis lancez `GestionStagesApplication` :
+
+```powershell
+docker compose up -d db phpmyadmin
+```
+
+Spring Boot se connecte alors par défaut à `jdbc:mysql://localhost:3306/stages`; Flyway crée les tables et le seeder insère les comptes. Les valeurs par défaut sont `stages` / `change-me-local`. Si `.env` contient d’autres valeurs, renseignez les trois variables `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME` et `SPRING_DATASOURCE_PASSWORD` dans la configuration de lancement de l’IDE; Spring ne charge pas `.env` tout seul. H2 reste disponible explicitement avec le profil `h2` (`SPRING_PROFILES_ACTIVE=h2`).
+
+## Branches d’équipe
+
+- `main` : versions stables.
+- `develop` : intégration par Pull Request.
+- Adnen : `feature/metier-entites`, Youssef : `feature/ssr-...`, Aziz : `feature/api-...`.
+
+Avant une Pull Request, mettre à jour sa branche depuis `develop` et lancer les vérifications du projet.
