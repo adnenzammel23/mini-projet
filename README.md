@@ -62,6 +62,32 @@ docker compose up -d db phpmyadmin
 
 Spring Boot se connecte alors par défaut à `jdbc:mysql://localhost:3306/stages`; Flyway crée les tables et le seeder insère les comptes. Les valeurs par défaut sont `stages` / `change-me-local`. Si `.env` contient d’autres valeurs, renseignez les trois variables `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME` et `SPRING_DATASOURCE_PASSWORD` dans la configuration de lancement de l’IDE; Spring ne charge pas `.env` tout seul. H2 reste disponible explicitement avec le profil `h2` (`SPRING_PROFILES_ACTIVE=h2`).
 
+## API REST et application CSR
+
+Avec Docker, tout le site passe par Nginx (service `web`) : la CSR sur [http://localhost:8082/app/](http://localhost:8082/app/), les pages Thymeleaf et l’API sur la même adresse. Une seule connexion est donc valable partout.
+
+En développement, avec Node.js 22.12 ou plus récent et l’application Spring démarrée sur le port 8080 :
+
+```powershell
+cd frontend
+npm install
+npm run dev        # http://localhost:5173/app/
+```
+
+| Méthode | Endpoint | Rôle |
+| --- | --- | --- |
+| POST | `/api/login` (champs `username`, `password`), `/api/logout` | tous |
+| GET | `/api/moi` | connecté |
+| GET | `/api/mon-stage`, `/api/mon-stage/livrables`, `/api/mon-stage/observations`, `/api/mon-stage/reunions` | étudiant |
+| PATCH | `/api/etapes/{id}/avancement` | étudiant |
+| POST | `/api/mon-stage/livrables` | étudiant |
+| DELETE | `/api/livrables/{id}` | étudiant |
+| GET | `/api/stages?statut=`, `/api/statistiques` | admin |
+
+Les erreurs sont au format `ProblemDetail` : 400 (avec `erreurs` par champ), 401, 403, 404, 409. Pour POST, PATCH et DELETE, renvoyer la valeur du cookie `XSRF-TOKEN` dans l’en-tête `X-XSRF-TOKEN`.
+
+La sécurité de `/api/**` est dans `web.api.ApiSecurityConfig` ; le reste du site garde `config.SecurityConfig`. Tests de l’API : `mvn test` (profil H2).
+
 ## Branches d’équipe
 
 - `main` : versions stables.
