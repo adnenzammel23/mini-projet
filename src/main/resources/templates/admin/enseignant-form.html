@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: tete(${id == null} ? 'Ajouter un enseignant' : 'Modifier un enseignant')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: entete('enseignants')}"></header>
+<main class="page">
+    <h1 th:text="${id == null} ? 'Ajouter un enseignant' : 'Modifier un enseignant'">Ajouter un enseignant</h1>
+    <form class="carte formulaire" method="post" th:object="${form}" novalidate
+          th:action="${id == null} ? @{/admin/enseignants/nouveau} : @{/admin/enseignants/{id}(id=${id})}">
+        <p class="alerte" role="alert" th:each="m : ${#fields.globalErrors()}" th:text="${m}"></p>
+        <div class="champ">
+            <label for="prenom">Prénom</label>
+            <input id="prenom" type="text" th:field="*{prenom}">
+            <p class="erreur-champ" th:errors="*{prenom}"></p>
+        </div>
+        <div class="champ">
+            <label for="nom">Nom</label>
+            <input id="nom" type="text" th:field="*{nom}">
+            <p class="erreur-champ" th:errors="*{nom}"></p>
+        </div>
+        <div class="champ">
+            <label for="email">Email</label>
+            <input id="email" type="email" th:field="*{email}">
+            <p class="erreur-champ" th:errors="*{email}"></p>
+        </div>
+        <div class="champ">
+            <label for="motDePasse">Mot de passe</label>
+            <input id="motDePasse" type="password" th:field="*{motDePasse}" autocomplete="new-password">
+            <p class="discret" th:if="${id != null}">Laissez vide pour garder le mot de passe actuel.</p>
+            <p class="erreur-champ" th:errors="*{motDePasse}"></p>
+        </div>
+        <div class="champ">
+            <label for="departement">Département</label>
+            <input id="departement" type="text" th:field="*{departement}">
+            <p class="erreur-champ" th:errors="*{departement}"></p>
+        </div>
+        <div class="champ">
+            <label for="specialite">Spécialité</label>
+            <input id="specialite" type="text" th:field="*{specialite}">
+            <p class="erreur-champ" th:errors="*{specialite}"></p>
+        </div>
+        <div class="actions">
+            <button type="submit">Enregistrer</button>
+            <a th:href="@{/admin/enseignants}">Annuler</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

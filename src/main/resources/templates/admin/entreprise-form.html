@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: tete(${id == null} ? 'Ajouter une entreprise' : 'Modifier une entreprise')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: entete('entreprises')}"></header>
+<main class="page">
+    <h1 th:text="${id == null} ? 'Ajouter une entreprise' : 'Modifier une entreprise'">Ajouter une entreprise</h1>
+    <form class="carte formulaire" method="post" th:object="${form}" novalidate
+          th:action="${id == null} ? @{/admin/entreprises/nouveau} : @{/admin/entreprises/{id}(id=${id})}">
+        <p class="alerte" role="alert" th:each="m : ${#fields.globalErrors()}" th:text="${m}"></p>
+        <div class="champ">
+            <label for="raisonSociale">Raison sociale</label>
+            <input id="raisonSociale" type="text" th:field="*{raisonSociale}">
+            <p class="erreur-champ" th:errors="*{raisonSociale}"></p>
+        </div>
+        <div class="champ">
+            <label for="secteur">Secteur</label>
+            <input id="secteur" type="text" th:field="*{secteur}">
+            <p class="erreur-champ" th:errors="*{secteur}"></p>
+        </div>
+        <div class="champ">
+            <label for="adresse">Adresse</label>
+            <input id="adresse" type="text" th:field="*{adresse}">
+            <p class="erreur-champ" th:errors="*{adresse}"></p>
+        </div>
+        <div class="champ">
+            <label for="emailContact">Email de contact</label>
+            <input id="emailContact" type="email" th:field="*{emailContact}">
+            <p class="erreur-champ" th:errors="*{emailContact}"></p>
+        </div>
+        <div class="actions">
+            <button type="submit">Enregistrer</button>
+            <a th:href="@{/admin/entreprises}">Annuler</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

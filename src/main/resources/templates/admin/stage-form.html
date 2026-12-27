@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: tete(${id == null} ? 'Créer un stage' : 'Modifier un stage')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: entete('stages')}"></header>
+<main class="page">
+    <h1 th:text="${id == null} ? 'Créer un stage' : 'Modifier un stage'">Créer un stage</h1>
+    <form class="carte formulaire" method="post" th:object="${form}" novalidate
+          th:action="${id == null} ? @{/admin/stages/nouveau} : @{/admin/stages/{id}(id=${id})}">
+        <p class="alerte" role="alert" th:each="m : ${#fields.globalErrors()}" th:text="${m}"></p>
+        <div class="champ">
+            <label for="sujet">Sujet</label>
+            <input id="sujet" type="text" th:field="*{sujet}">
+            <p class="erreur-champ" th:errors="*{sujet}"></p>
+        </div>
+        <div class="champ">
+            <label for="dateDebut">Date de début</label>
+            <input id="dateDebut" type="date" th:field="*{dateDebut}">
+            <p class="erreur-champ" th:errors="*{dateDebut}"></p>
+        </div>
+        <div class="champ">
+            <label for="dateFin">Date de fin</label>
+            <input id="dateFin" type="date" th:field="*{dateFin}">
+            <p class="erreur-champ" th:errors="*{dateFin}"></p>
+        </div>
+        <div class="champ">
+            <label for="statut">Statut</label>
+            <select id="statut" th:field="*{statut}">
+                <option th:each="s : ${statuts}" th:value="${s}" th:text="${@libelles.statut(s)}"></option>
+            </select>
+            <p class="erreur-champ" th:errors="*{statut}"></p>
+        </div>
+        <div class="champ">
+            <label for="etudiantId">Étudiant</label>
+            <select id="etudiantId" th:field="*{etudiantId}">
+                <option value="">— Choisir —</option>
+                <option th:each="e : ${etudiants}" th:value="${e.id}"
+                        th:text="${e.prenom + ' ' + e.nom + ' (' + e.matricule + ')'}"></option>
+            </select>
+            <p class="erreur-champ" th:errors="*{etudiantId}"></p>
+        </div>
+        <div class="champ">
+            <label for="entrepriseId">Entreprise</label>
+            <select id="entrepriseId" th:field="*{entrepriseId}">
+                <option value="">— Choisir —</option>
+                <option th:each="e : ${entreprises}" th:value="${e.id}" th:text="${e.raisonSociale}"></option>
+            </select>
+            <p class="erreur-champ" th:errors="*{entrepriseId}"></p>
+        </div>
+        <div class="actions">
+            <button type="submit">Enregistrer</button>
+            <a th:href="@{/admin/stages}">Annuler</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

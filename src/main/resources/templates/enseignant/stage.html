@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: tete('Suivi du stage')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: entete('mes-etudiants')}"></header>
+<main class="page" th:with="stage=${dossier.stage()}">
+    <h1 th:text="${stage.etudiant()}"></h1>
+    <p th:text="${stage.sujet()}"></p>
+    <p class="discret" th:text="${stage.entreprise() + ' — du ' + @libelles.date(stage.dateDebut()) + ' au ' + @libelles.date(stage.dateFin())}"></p>
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <section class="carte">
+        <h2>Étapes</h2>
+        <ul class="liste">
+            <li class="separe" th:each="e : ${dossier.etapes()}">
+                <div class="ligne">
+                    <div>
+                        <strong th:text="${e.titre()}"></strong>
+                        <span class="chiffre" th:text="${e.pourcentage() + ' %'}"></span>
+                    </div>
+                    <span th:class="'badge badge-' + ${e.statut()}" th:text="${@libelles.statut(e.statut())}"></span>
+                </div>
+                <p class="texte-libre" th:if="${e.commentaire() != null}" th:text="${e.commentaire()}"></p>
+                <p class="discret" th:if="${e.dateValidation() != null}"
+                   th:text="${'Validée le ' + @libelles.dateHeure(e.dateValidation())}"></p>
+                <div class="actions" th:if="${e.statut().name() == 'SOUMISE'}">
+                    <form th:action="@{/enseignant/stages/{s}/etapes/{e}/valider(s=${stage.id()},e=${e.id()})}" method="post">
+                        <button type="submit">Valider</button>
+                    </form>
+                    <form th:action="@{/enseignant/stages/{s}/etapes/{e}/renvoyer(s=${stage.id()},e=${e.id()})}" method="post">
+                        <button type="submit" class="secondaire">Renvoyer</button>
+                    </form>
+                </div>
+            </li>
+        </ul>
+    </section>
+
+    <section class="carte">
+        <h2>Observations et recommandations</h2>
+        <p class="discret" th:if="${dossier.observations().isEmpty()}">Aucune pour le moment.</p>
+        <ul class="liste">
+            <li class="separe" th:each="o : ${dossier.observations()}">
+                <span th:class="'badge badge-' + ${o.type}" th:text="${@libelles.statut(o.type)}"></span>
+                <span class="discret" th:text="${@libelles.dateHeure(o.date)}"></span>
+                <p class="texte-libre" th:text="${o.contenu}"></p>
+            </li>
+        </ul>
+        <form class="formulaire separe" method="post" th:object="${observationForm}" novalidate
+              th:action="@{/enseignant/stages/{id}/observations(id=${stage.id()})}">
+            <div class="champ">
+                <label for="type">Type</label>
+                <select id="type" th:field="*{type}">
+                    <option th:each="t : ${types}" th:value="${t}" th:text="${@libelles.statut(t)}"></option>
+                </select>
+                <p class="erreur-champ" th:errors="*{type}"></p>
+            </div>
+            <div class="champ">
+                <label for="contenu">Texte</label>
+                <textarea id="contenu" rows="3" th:field="*{contenu}"></textarea>
+                <p class="erreur-champ" th:errors="*{contenu}"></p>
+            </div>
+            <button type="submit">Ajouter</button>
+        </form>
+    </section>
+
+    <section class="carte">
+        <h2>Réunions</h2>
+        <p class="discret" th:if="${dossier.reunions().isEmpty()}">Aucune réunion.</p>
+        <ul class="liste">
+            <li class="separe" th:each="r : ${dossier.reunions()}">
+                <div class="ligne">
+                    <div>
+                        <strong th:text="${@libelles.dateHeure(r.dateHeure)}"></strong>
+                        <p class="discret" th:text="${r.lieuOuLien}"></p>
+                    </div>
+                    <span th:class="'badge badge-' + ${r.statut}" th:text="${@libelles.statut(r.statut)}"></span>
+                </div>
+                <p class="texte-libre" th:if="${r.compteRendu != null}" th:text="${r.compteRendu}"></p>
+                <a th:href="@{/enseignant/stages/{s}/reunions/{r}(s=${stage.id()},r=${r.id})}">Modifier</a>
+            </li>
+        </ul>
+        <form class="formulaire separe" method="post" th:object="${reunionForm}" novalidate
+              th:action="@{/enseignant/stages/{id}/reunions(id=${stage.id()})}">
+            <div class="champ">
+                <label for="dateHeure">Date et heure</label>
+                <input id="dateHeure" type="datetime-local" th:field="*{dateHeure}">
+                <p class="erreur-champ" th:errors="*{dateHeure}"></p>
+            </div>
+            <div class="champ">
+                <label for="lieuOuLien">Lieu ou lien</label>
+                <input id="lieuOuLien" type="text" th:field="*{lieuOuLien}">
+                <p class="erreur-champ" th:errors="*{lieuOuLien}"></p>
+            </div>
+            <button type="submit">Ajouter la réunion</button>
+        </form>
+    </section>
+
+    <section class="carte">
+        <h2>Livrables</h2>
+        <p class="discret" th:if="${dossier.livrables().isEmpty()}">Aucun livrable déposé.</p>
+        <ul class="liste">
+            <li class="separe" th:each="l : ${dossier.livrables()}">
+                <a th:href="${l.url}" th:text="${l.titre}" target="_blank" rel="noopener noreferrer"></a>
+                <span class="discret" th:text="${@libelles.dateHeure(l.dateDepot)}"></span>
+            </li>
+        </ul>
+    </section>
+</main>
+</body>
+</html>

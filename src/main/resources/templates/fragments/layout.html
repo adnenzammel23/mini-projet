@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+
+<head th:fragment="tete(titre)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${titre} + ' — Gestion des stages'">Gestion des stages</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+    <script th:src="@{/js/confirmation.js}" defer></script>
+</head>
+
+<body>
+<!-- compte est absent sur les pages d'erreur : toujours le tester. -->
+<header class="entete" th:fragment="entete(actif)">
+    <div class="entete-interieur">
+        <strong class="marque">Gestion des stages</strong>
+        <nav aria-label="Navigation principale" th:if="${compte != null}">
+            <th:block th:if="${compte.role() == 'ADMIN'}">
+                <a th:href="@{/admin/stages}" th:classappend="${actif == 'stages'} ? 'active'">Stages</a>
+                <a th:href="@{/admin/etudiants}" th:classappend="${actif == 'etudiants'} ? 'active'">Étudiants</a>
+                <a th:href="@{/admin/enseignants}" th:classappend="${actif == 'enseignants'} ? 'active'">Enseignants</a>
+                <a th:href="@{/admin/entreprises}" th:classappend="${actif == 'entreprises'} ? 'active'">Entreprises</a>
+                <a href="/app/">Tableau de bord</a>
+            </th:block>
+            <a th:if="${compte.role() == 'ENSEIGNANT'}" th:href="@{/enseignant/etudiants}"
+               th:classappend="${actif == 'mes-etudiants'} ? 'active'">Mes étudiants</a>
+            <a th:if="${compte.role() == 'ETUDIANT'}" href="/app/">Mon espace</a>
+        </nav>
+        <div class="compte" th:if="${compte != null}">
+            <span th:text="${compte.nomComplet()}">Nom</span>
+            <form th:action="@{/logout}" method="post">
+                <button type="submit" class="secondaire">Se déconnecter</button>
+            </form>
+        </div>
+    </div>
+</header>
+
+<div th:fragment="messages">
+    <p class="message-succes" role="status" th:if="${succes != null}" th:text="${succes}"></p>
+    <p class="alerte" role="alert" th:if="${erreur != null}" th:text="${erreur}"></p>
+</div>
+</body>
+</html>
