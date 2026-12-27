@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: tete('Affectation')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: entete('stages')}"></header>
+<main class="page">
+    <h1>Affecter un enseignant encadrant</h1>
+    <p th:text="${stage.sujet()}"></p>
+    <p class="discret" th:text="${'Étudiant : ' + stage.etudiant() + ' — ' + stage.entreprise()}"></p>
+    <form class="carte formulaire" method="post" th:object="${form}"
+          th:action="@{/admin/stages/{id}/affectation(id=${stage.id()})}">
+        <div class="champ">
+            <label for="enseignantId">Enseignant</label>
+            <select id="enseignantId" th:field="*{enseignantId}">
+                <option value="">— Choisir —</option>
+                <option th:each="e : ${enseignants}" th:value="${e.id}"
+                        th:text="${e.prenom + ' ' + e.nom + ' — ' + e.specialite}"></option>
+            </select>
+            <p class="erreur-champ" th:errors="*{enseignantId}"></p>
+        </div>
+        <div class="actions">
+            <button type="submit">Affecter</button>
+            <a th:href="@{/admin/stages}">Annuler</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

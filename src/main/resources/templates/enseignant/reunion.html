@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: tete('Modifier la réunion')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: entete('mes-etudiants')}"></header>
+<main class="page">
+    <h1>Modifier la réunion</h1>
+    <form class="carte formulaire" method="post" th:object="${reunionForm}" novalidate
+          th:action="@{/enseignant/stages/{s}/reunions/{r}(s=${stageId},r=${reunionId})}">
+        <div class="champ">
+            <label for="dateHeure">Date et heure</label>
+            <input id="dateHeure" type="datetime-local" th:field="*{dateHeure}">
+            <p class="erreur-champ" th:errors="*{dateHeure}"></p>
+        </div>
+        <div class="champ">
+            <label for="lieuOuLien">Lieu ou lien</label>
+            <input id="lieuOuLien" type="text" th:field="*{lieuOuLien}">
+            <p class="erreur-champ" th:errors="*{lieuOuLien}"></p>
+        </div>
+        <div class="champ">
+            <label for="statut">Statut</label>
+            <select id="statut" th:field="*{statut}">
+                <option th:each="s : ${statuts}" th:value="${s}" th:text="${@libelles.statut(s)}"></option>
+            </select>
+            <p class="erreur-champ" th:errors="*{statut}"></p>
+        </div>
+        <div class="champ">
+            <label for="compteRendu">Compte rendu</label>
+            <textarea id="compteRendu" rows="5" th:field="*{compteRendu}"></textarea>
+            <p class="erreur-champ" th:errors="*{compteRendu}"></p>
+        </div>
+        <div class="actions">
+            <button type="submit">Enregistrer</button>
+            <a th:href="@{/enseignant/stages/{id}(id=${stageId})}">Annuler</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

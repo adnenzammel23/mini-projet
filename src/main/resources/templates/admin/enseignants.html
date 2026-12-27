@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: tete('Enseignants')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: entete('enseignants')}"></header>
+<main class="page">
+    <div class="titre-page">
+        <h1>Enseignants</h1>
+        <a class="bouton" th:href="@{/admin/enseignants/nouveau}">Ajouter un enseignant</a>
+    </div>
+    <div th:replace="~{fragments/layout :: messages}"></div>
+    <p class="vide" th:if="${enseignants.isEmpty()}">Aucun enseignant.</p>
+    <div class="carte tableau" th:unless="${enseignants.isEmpty()}">
+        <table>
+            <thead><tr><th>Nom</th><th>Email</th><th>Département</th><th>Spécialité</th><th>Actions</th></tr></thead>
+            <tbody>
+            <tr th:each="e : ${enseignants}">
+                <td th:text="${e.prenom + ' ' + e.nom}"></td>
+                <td th:text="${e.email}"></td>
+                <td th:text="${e.departement}"></td>
+                <td th:text="${e.specialite}"></td>
+                <td>
+                    <div class="actions">
+                        <a class="bouton" th:href="@{/admin/enseignants/{id}(id=${e.id})}">Modifier</a>
+                        <form th:action="@{/admin/enseignants/{id}/supprimer(id=${e.id})}" method="post"
+                              data-confirmer="Supprimer cet enseignant ?">
+                            <button type="submit" class="danger">Supprimer</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

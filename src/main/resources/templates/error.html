@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: tete('Erreur')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: entete('')}"></header>
+<main class="page">
+    <h1>Erreur</h1>
+    <p>La demande n’a pas pu être traitée.</p>
+    <p><a class="bouton" th:href="@{/}">Retour à l’accueil</a></p>
+</main>
+</body>
+</html>

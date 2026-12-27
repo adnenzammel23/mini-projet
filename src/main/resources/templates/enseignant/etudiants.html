@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: tete('Mes étudiants')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: entete('mes-etudiants')}"></header>
+<main class="page">
+    <h1>Mes étudiants</h1>
+    <div th:replace="~{fragments/layout :: messages}"></div>
+    <p class="vide" th:if="${stages.isEmpty()}">Aucun étudiant ne vous est affecté.</p>
+    <div class="carte tableau" th:unless="${stages.isEmpty()}">
+        <table>
+            <thead><tr><th>Étudiant</th><th>Sujet</th><th>Entreprise</th><th>Statut</th><th>Suivi</th></tr></thead>
+            <tbody>
+            <tr th:each="s : ${stages}">
+                <td><a th:href="@{/enseignant/stages/{id}(id=${s.id()})}" th:text="${s.etudiant()}"></a></td>
+                <td th:text="${s.sujet()}"></td>
+                <td th:text="${s.entreprise()}"></td>
+                <td><span th:class="'badge badge-' + ${s.statut()}" th:text="${@libelles.statut(s.statut())}"></span></td>
+                <td><a class="bouton" th:href="@{/enseignant/stages/{id}(id=${s.id()})}">Ouvrir</a></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

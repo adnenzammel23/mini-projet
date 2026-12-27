@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: tete('Entreprises')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: entete('entreprises')}"></header>
+<main class="page">
+    <div class="titre-page">
+        <h1>Entreprises</h1>
+        <a class="bouton" th:href="@{/admin/entreprises/nouveau}">Ajouter une entreprise</a>
+    </div>
+    <div th:replace="~{fragments/layout :: messages}"></div>
+    <p class="vide" th:if="${entreprises.isEmpty()}">Aucune entreprise.</p>
+    <div class="carte tableau" th:unless="${entreprises.isEmpty()}">
+        <table>
+            <thead><tr><th>Raison sociale</th><th>Secteur</th><th>Adresse</th><th>Email</th><th>Actions</th></tr></thead>
+            <tbody>
+            <tr th:each="e : ${entreprises}">
+                <td th:text="${e.raisonSociale}"></td>
+                <td th:text="${e.secteur}"></td>
+                <td th:text="${e.adresse}"></td>
+                <td th:text="${e.emailContact}"></td>
+                <td>
+                    <div class="actions">
+                        <a class="bouton" th:href="@{/admin/entreprises/{id}(id=${e.id})}">Modifier</a>
+                        <form th:action="@{/admin/entreprises/{id}/supprimer(id=${e.id})}" method="post"
+                              data-confirmer="Supprimer cette entreprise ?">
+                            <button type="submit" class="danger">Supprimer</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

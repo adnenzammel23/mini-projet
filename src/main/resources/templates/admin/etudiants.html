@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: tete('Étudiants')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: entete('etudiants')}"></header>
+<main class="page">
+    <div class="titre-page">
+        <h1>Étudiants</h1>
+        <a class="bouton" th:href="@{/admin/etudiants/nouveau}">Ajouter un étudiant</a>
+    </div>
+    <div th:replace="~{fragments/layout :: messages}"></div>
+    <p class="vide" th:if="${etudiants.isEmpty()}">Aucun étudiant.</p>
+    <div class="carte tableau" th:unless="${etudiants.isEmpty()}">
+        <table>
+            <thead><tr><th>Nom</th><th>Matricule</th><th>Email</th><th>Filière</th><th>Niveau</th><th>Actions</th></tr></thead>
+            <tbody>
+            <tr th:each="e : ${etudiants}">
+                <td th:text="${e.prenom + ' ' + e.nom}"></td>
+                <td th:text="${e.matricule}"></td>
+                <td th:text="${e.email}"></td>
+                <td th:text="${e.filiere}"></td>
+                <td th:text="${e.niveau}"></td>
+                <td>
+                    <div class="actions">
+                        <a class="bouton" th:href="@{/admin/etudiants/{id}(id=${e.id})}">Modifier</a>
+                        <form th:action="@{/admin/etudiants/{id}/supprimer(id=${e.id})}" method="post"
+                              data-confirmer="Supprimer cet étudiant ?">
+                            <button type="submit" class="danger">Supprimer</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>
