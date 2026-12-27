@@ -2,22 +2,47 @@
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: tete('Connexion')}"></head>
 <body>
-<main class="connexion">
-    <form class="carte" th:action="@{/login}" method="post">
-        <h1>Gestion des stages</h1>
-        <p class="discret">Connectez-vous avec votre compte de l’institut.</p>
-        <p class="alerte" role="alert" th:if="${param.error}">Email ou mot de passe incorrect.</p>
-        <p class="message-succes" role="status" th:if="${param.logout}">Vous êtes déconnecté.</p>
-        <div class="champ">
-            <label for="username">Email</label>
-            <input id="username" name="username" type="email" autocomplete="username" required autofocus>
+<main class="connexion-page">
+    <section class="connexion-vitrine" aria-hidden="true">
+        <div class="marque">
+            <span class="marque-sceau">IIT</span>
+            <span class="marque-texte">
+                <strong>INSTITUT INTERNATIONAL</strong>
+                <small>DE TECHNOLOGIE · SFAX</small>
+            </span>
         </div>
-        <div class="champ">
-            <label for="password">Mot de passe</label>
-            <input id="password" name="password" type="password" autocomplete="current-password" required>
+
+        <div class="connexion-vitrine-contenu">
+            <span class="sur-titre" style="color: #facc15;">Plateforme Académique</span>
+            <h2>Pilotez les stages et l’encadrement avec clarté.</h2>
+            <p>
+                Administration des étudiants, affectation des encadrants, suivi des étapes, observations et réunions de suivi dans un espace unifié.
+            </p>
         </div>
-        <button type="submit">Se connecter</button>
-    </form>
+
+        <p class="discret" style="color: #94a3b8; position: relative; z-index: 1;">
+            IIT Sfax · Année universitaire 2026–2027
+        </p>
+    </section>
+
+    <section class="connexion-formulaire-zone">
+        <form class="connexion-carte" th:action="@{/login}" method="post">
+            <span class="sur-titre">Espace Stages</span>
+            <h1>Connexion</h1>
+            <p class="discret" style="margin-bottom: 1.15rem;">Connectez-vous avec votre compte de l’institut.</p>
+            <p class="alerte" role="alert" th:if="${param.error}">Email ou mot de passe incorrect.</p>
+            <p class="message-succes" role="status" th:if="${param.logout}">Vous êtes déconnecté.</p>
+            <div class="champ">
+                <label for="username">Email</label>
+                <input id="username" name="username" type="email" autocomplete="username" placeholder="prenom.nom@iit.tn" required autofocus>
+            </div>
+            <div class="champ">
+                <label for="password">Mot de passe</label>
+                <input id="password" name="password" type="password" autocomplete="current-password" required>
+            </div>
+            <button type="submit" class="or">Se connecter</button>
+        </form>
+    </section>
 </main>
 </body>
 </html>

@@ -4,9 +4,14 @@
 <body>
 <header th:replace="~{fragments/layout :: entete('')}"></header>
 <main class="page">
-    <h1>Erreur</h1>
-    <p>La demande n’a pas pu être traitée.</p>
-    <p><a class="bouton" th:href="@{/}">Retour à l’accueil</a></p>
+    <section class="carte erreur-carte">
+        <span class="erreur-code">Erreur</span>
+        <h1>Une erreur est survenue</h1>
+        <p class="discret">Impossible d’afficher cette page pour le moment.</p>
+        <div style="margin-top: 1.25rem;">
+            <a class="bouton" th:href="@{/}">Retour à l’accueil</a>
+        </div>
+    </section>
 </main>
 </body>
 </html>

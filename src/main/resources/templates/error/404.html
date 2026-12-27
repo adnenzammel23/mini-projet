@@ -4,9 +4,14 @@
 <body>
 <header th:replace="~{fragments/layout :: entete('')}"></header>
 <main class="page">
-    <h1>Page introuvable</h1>
-    <p>La page ou l’élément demandé n’existe pas.</p>
-    <p><a class="bouton" th:href="@{/}">Retour à l’accueil</a></p>
+    <section class="carte erreur-carte">
+        <span class="erreur-code">404 · Introuvable</span>
+        <h1>Page introuvable</h1>
+        <p class="discret">La page ou l’élément demandé n’existe pas.</p>
+        <div style="margin-top: 1.25rem;">
+            <a class="bouton" th:href="@{/}">Retour à l’accueil</a>
+        </div>
+    </section>
 </main>
 </body>
 </html>

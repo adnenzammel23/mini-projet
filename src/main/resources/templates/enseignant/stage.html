@@ -16,9 +16,14 @@
                 <div class="ligne">
                     <div>
                         <strong th:text="${e.titre()}"></strong>
-                        <span class="chiffre" th:text="${e.pourcentage() + ' %'}"></span>
                     </div>
                     <span th:class="'badge badge-' + ${e.statut()}" th:text="${@libelles.statut(e.statut())}"></span>
+                </div>
+                <div class="ligne-progression">
+                    <div class="progression" role="progressbar" th:attr="aria-valuenow=${e.pourcentage()}" aria-valuemin="0" aria-valuemax="100">
+                        <span th:style="'width:' + ${e.pourcentage()} + '%'"></span>
+                    </div>
+                    <span class="chiffre" th:text="${e.pourcentage() + ' %'}"></span>
                 </div>
                 <p class="texte-libre" th:if="${e.commentaire() != null}" th:text="${e.commentaire()}"></p>
                 <p class="discret" th:if="${e.dateValidation() != null}"

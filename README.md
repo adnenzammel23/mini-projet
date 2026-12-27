@@ -32,7 +32,7 @@ Les contrôleurs doivent appeler les interfaces de `tn.iit.stages.service`, jama
 
 ## Migration et démarrage avec Docker Compose
 
-La migration Flyway `V1__create_schema.sql` crée les tables et leurs relations au premier démarrage de l’application. Hibernate vérifie ensuite que le schéma correspond aux entités. Un seeder Spring idempotent ajoute 1 administrateur, 3 enseignants, 8 étudiants, 4 entreprises et 8 stages uniquement lorsque la base ne contient encore aucun utilisateur.
+La migration Flyway `V1__create_schema.sql` crée les tables et leurs relations au premier démarrage de l’application. Hibernate vérifie ensuite que le schéma correspond aux entités. Le seeder Spring idempotent complète les données existantes jusqu’à 20 administrateurs, 20 enseignants, 30 étudiants, 20 entreprises et 30 stages. Chaque stage possède 5 étapes, 2 réunions, 2 observations et 2 livrables liés.
 
 Prérequis : Docker Compose. Depuis la racine du dépôt :
 
@@ -43,13 +43,13 @@ docker compose up --build -d
 
 L’application écoute sur le port `8080`, MySQL sur `3306` et phpMyAdmin sur [http://localhost:8081](http://localhost:8081). Dans phpMyAdmin, utilisez l’hôte `db` et les identifiants MySQL de `.env`.
 
-Les comptes créés par le seeder utilisent le mot de passe temporaire `StageDemo2027!` : `admin@iit.tn`, `enseignant1@iit.tn` à `enseignant3@iit.tn`, et `etudiant1@iit.tn` à `etudiant8@iit.tn`. Chaque compte possède son rôle correspondant. Ces identifiants sont réservés à la démonstration locale.
+Tous les comptes créés par le seeder utilisent le mot de passe temporaire `StageDemo2027!` : `admin@iit.tn` et `admin2@iit.tn` à `admin20@iit.tn`, `enseignant1@iit.tn` à `enseignant20@iit.tn`, et `etudiant1@iit.tn` à `etudiant30@iit.tn`. Chaque compte possède son rôle correspondant. Ces identifiants sont réservés à la démonstration locale.
 
 Commandes pratiques :
 
 ```powershell
 docker compose logs -f app       # suivre migration et démarrage
-docker compose ps                # état des conteneurs
+docker compose                 # état des conteneurs
 docker compose down              # arrêter sans supprimer les données
 docker compose down -v           # supprimer aussi la base; le prochain démarrage rejoue V1 et le seeder
 ```
@@ -84,7 +84,7 @@ npm run dev        # http://localhost:5173/app/
 | DELETE | `/api/livrables/{id}` | étudiant |
 | GET | `/api/stages?statut=`, `/api/statistiques` | admin |
 
-Les erreurs sont au format `ProblemDetail` : 400 (avec `erreurs` par champ), 401, 403, 404, 409. Pour POST, PATCH et DELETE, renvoyer la valeur du cookie `XSRF-TOKEN` dans l’en-tête `X-XSRF-TOKEN`.
+Lpses erreurs sont au format `ProblemDetail` : 400 (avec `erreurs` par champ), 401, 403, 404, 409. Pour POST, PATCH et DELETE, renvoyer la valeur du cookie `XSRF-TOKEN` dans l’en-tête `X-XSRF-TOKEN`.
 
 La sécurité de `/api/**` est dans `web.api.ApiSecurityConfig` ; le reste du site garde `config.SecurityConfig`. Tests de l’API : `mvn test` (profil H2).
 

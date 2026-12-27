@@ -1,6 +1,7 @@
 package tn.iit.stages.config;
 
 import org.springframework.context.annotation.Bean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.core.userdetails.User;
@@ -14,11 +15,13 @@ import tn.iit.stages.repository.UtilisateurRepository;
 @Configuration
 public class SecurityConfig {
     @Bean
+    @ConditionalOnMissingBean(org.springframework.security.crypto.password.PasswordEncoder.class)
     PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
     @Bean
+    @ConditionalOnMissingBean(UserDetailsService.class)
     UserDetailsService userDetailsService(UtilisateurRepository utilisateurs) {
         return email -> utilisateurs.findByEmail(email)
                 .map(utilisateur -> User.withUsername(utilisateur.getEmail())
@@ -28,8 +31,9 @@ public class SecurityConfig {
                 .orElseThrow(() -> new UsernameNotFoundException("Compte introuvable"));
     }
 
-    @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    @Bean("mvcSecurityFilterChain")
+    @ConditionalOnMissingBean(name = "apiSecurityFilterChain")
+    SecurityFilterChain mvcSecurityFilterChain(HttpSecurity http) throws Exception {
         return http
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/h2-console/**").permitAll()

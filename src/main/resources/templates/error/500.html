@@ -4,9 +4,14 @@
 <body>
 <header th:replace="~{fragments/layout :: entete('')}"></header>
 <main class="page">
-    <h1>Erreur interne</h1>
-    <p>Une erreur est survenue. Réessayez dans un moment.</p>
-    <p><a class="bouton" th:href="@{/}">Retour à l’accueil</a></p>
+    <section class="carte erreur-carte">
+        <span class="erreur-code">500 · Serveur</span>
+        <h1>Erreur interne</h1>
+        <p class="discret">Une erreur est survenue. Réessayez dans un moment.</p>
+        <div style="margin-top: 1.25rem;">
+            <a class="bouton" th:href="@{/}">Retour à l’accueil</a>
+        </div>
+    </section>
 </main>
 </body>
 </html>

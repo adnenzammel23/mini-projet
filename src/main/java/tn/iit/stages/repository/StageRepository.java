@@ -25,6 +25,7 @@ public interface StageRepository extends JpaRepository<Stage, Long> {
     List<Stage> findByEtudiantIdOrderByDateDebutDesc(Long etudiantId);
 
     boolean existsByEtudiantIdAndStatut(Long etudiantId, StatutStage statut);
+    boolean existsByEtudiantId(Long etudiantId);
     boolean existsByEncadrantId(Long enseignantId);
     boolean existsByEntrepriseId(Long entrepriseId);
     long countByStatut(StatutStage statut);
